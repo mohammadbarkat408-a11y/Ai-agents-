@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meet — 4-Tile Hands-Free AI Room</title>
+  <style>
+    :root {
+      --bg: #111214;
+      --card: #1d1f23;
+      --border: #2f3238;
+      --blue: #1a73e8;
+      --green: #34a853;
+      --orange: #e67e22;
+      --purple: #9b59b6;
+      --cyan: #00bcd4;
+      --red: #ea4335;
+      --text: #f1f3f4;
+      --muted: #9aa0a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meet-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00897b, #1a73e8, #fbbc04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* 1. MEET LOBBY SCREEN */
+    #lobbyScreen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 16px 28px;
+      gap: 16px;
+    }
+
+    .lobby-card {
+      height: 280px;
+      border-radius: 22px;
+      background: radial-gradient(circle at top, #232732, #151619);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .you-big-avatar {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a73e8, #0b57d0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .pill-info {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .lobby-text {
+      text-align: center;
+    }
+
+    .lobby-text h1 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .lobby-text p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .join-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 28px;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(26, 115, 232, 0.4);
+    }
+
+    .sec-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 2. LIVE CALL SCREEN (NO TEXT INPUT AT ALL — PURE VOICE) */
+    #callScreen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 10px 12px 18px;
+      gap: 10px;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #81c995;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 1s infinite alternate;
+    }
+
+    @keyframes blink {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+
+    /* 4 BOXES GRID (2x2) */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 360px;
+    }
+
+    .box {
+      position: relative;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    /* Active states */
+    .box.listening {
+      border-color: var(--green);
+      box-shadow: 0 0 18px rgba(52, 168, 83, 0.35);
+    }
+
+    .box.speaking {
+      border-color: var(--orange);
+      box-shadow: 0 0 20px rgba(230, 126, 34, 0.45);
+    }
+
+    .box-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .box.speaking .box-avatar {
+      animation: orbBounce 0.7s infinite alternate;
+    }
+
+    @keyframes orbBounce {
+      from { transform: scale(0.93); }
+      to { transform: scale(1.1); }
+    }
+
+    .av-you { background: linear-gradient(135deg, #1a73e8, #0d47a1); }
+    .av-search { background: linear-gradient(135deg, #00acc1, #006064); }
+    .av-topic { background: linear-gradient(135deg, #e67e22, #b03a2e); }
+    .av-script { background: linear-gradient(135deg, #8e44ad, #4a235a); }
+
+    .box-status {
+      font-size: 11px;
+      color: var(--muted);
+      max-width: 95%;
+      line-height: 1.3;
+      min-height: 28px;
+    }
+
+    .box-label {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.68);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9px;
+    }
+
+    /* Live subtitle caption box (purely visual feedback of voice) */
+    .voice-caption {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #d1d5db;
+      min-height: 54px;
+      max-height: 76px;
+      overflow-y: auto;
+      line-height: 1.4;
+    }
+
+    /* Bottom Controls (Only Mic, Settings, End Call) */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding-top: 4px;
+    }
+
+    .ctrl-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.muted {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .end-btn {
+      width: 68px;
+      height: 50px;
+      border-radius: 25px;
+      border: none;
+      background: var(--red);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    /* SETTINGS MODAL */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 1px solid var(--border);
+      padding: 18px 16px 26px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    #toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2c2f36;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      z-index: 200;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="meet-logo">M</div>
+      <div>
+        <div class="brand-title">Meet AI Room</div>
+        <div class="brand-sub" id="hdrSub">4-Tile Hands-Free Voice • No Camera</div>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
+  </header>
+
+  <!-- 1. LOBBY SCREEN -->
+  <main id="lobbyScreen">
+    <div class="lobby-card">
+      <div class="you-big-avatar">A</div>
+      <div style="font-size:16px;font-weight:700;">Atif (Voice Only)</div>
+      <div class="pill-info">📷 Camera Off • 4 Boxes: You, AI Search, AI Topic, AI Scripter</div>
+    </div>
+
+    <div class="lobby-text">
+      <h1>Ready to join?</h1>
+      <p>Join Now दबाते ही Mic की Allow परमिशन मांगी जाएगी। उसके बाद कुछ भी लिखना या दबाना नहीं है—आप जो बोलेंगे, तीनों AI एजेंट चुपचाप सुनेंगे और सीधा बोलकर जवाब देंगे।</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="join-btn" onclick="joinRoom()">Join Now</button>
+      <button class="sec-btn" onclick="openSettings()">⚙️ Settings (Groq Key / GitHub Token / Voice)</button>
+    </div>
+  </main>
+
+  <!-- 2. LIVE CALL SCREEN (4 BOXES, ZERO TYPING) -->
+  <section id="callScreen">
+    <div class="status-strip">
+      <div class="live-badge">
+        <span class="pulse-dot" id="liveDot"></span>
+        <span id="micStateText">Listening automatically...</span>
+      </div>
+      <span style="font-size:11px;color:var(--muted);" id="modeTag">Voice Active</span>
+    </div>
+
+    <!-- 4 Boxes: You, AI Search, AI Topic, AI Scripter -->
+    <div class="grid-4">
+      <!-- Box 1: You -->
+      <div class="box" id="boxYou">
+        <div class="box-avatar av-you">A</div>
+        <div class="box-status" id="statusYou">चुपचाप सुन रहा है...</div>
+        <div class="box-label">You</div>
+      </div>
+
+      <!-- Box 2: AI Search -->
+      <div class="box" id="boxSearch">
+        <div class="box-avatar av-search">🔍</div>
+        <div class="box-status" id="statusSearch">Ready</div>
+        <div class="box-label">AI Search</div>
+      </div>
+
+      <!-- Box 3: AI Topic -->
+      <div class="box" id="boxTopic">
+        <div class="box-avatar av-topic">💡</div>
+        <div class="box-status" id="statusTopic">Ready</div>
+        <div class="box-label">AI Topic</div>
+      </div>
+
+      <!-- Box 4: AI Scripter -->
+      <div class="box" id="boxScripter">
+        <div class="box-avatar av-script">✍️</div>
+        <div class="box-status" id="statusScripter">Ready</div>
+        <div class="box-label">AI Scripter</div>
+      </div>
+    </div>
+
+    <!-- Live Voice Transcript Display -->
+    <div class="voice-caption" id="captionBox">
+      सीधे बोलना शुरू करें — जैसे "AI Search बताओ...", "AI Topic दो...", या "AI Scripter स्क्रिप्ट लिखो..."
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="controls">
+      <button class="ctrl-btn" id="muteBtn" onclick="toggleMute()" title="Mute / Unmute">🎤</button>
+      <button class="ctrl-btn" onclick="openSettings()" title="Settings">⚙️</button>
+      <button class="end-btn" onclick="leaveRoom()" title="End Call">📞</button>
+    </div>
+  </section>
+
+  <!-- 3. SETTINGS MODAL -->
+  <div class="modal-bg" id="settingsModal" onclick="if(event.target===this) closeSettings()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ Keys & Voice Settings</h3>
+        <button class="icon-btn" onclick="closeSettings()">✕</button>
+      </div>
+
+      <div class="field">
+        <label>Groq API Key (gsk_...)</label>
+        <input type="password" id="cfgGroqKey" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx" />
+        <div class="hint">Groq Key डालने पर तीनों एजेंट (AI Search, AI Topic, AI Scripter) असली AI से लाइव जवाब देंगे।</div>
+      </div>
+
+      <div class="field">
+        <label>Groq Model</label>
+        <select id="cfgModel">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>GitHub Token (ghp_... / github_pat_...)</label>
+        <input type="password" id="cfgGithubToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+      </div>
+
+      <div class="field">
+        <label>Voice (Gemini-style Natural Voice)</label>
+        <select id="cfgVoice"></select>
+      </div>
+
+      <button class="join-btn" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+
+  <script>
+    let inCall = false;
+    let isMuted = false;
+    let isSpeaking = false;
+    let isThinking = false;
+    let recognition = null;
+    let audioStream = null;
+    let restartTimer = null;
+
+    const defaults = {
+      groqKey: "",
+      model: "llama-3.3-70b-versatile",
+      githubToken: "",
+      voiceURI: ""
+    };
+
+    function getCfg() {
+      try {
+        return { ...defaults, ...JSON.parse(localStorage.getItem("meet_4tile_cfg") || "{}") };
+      } catch {
+        return { ...defaults };
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.style.display = "none", 2300);
+    }
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const sel = document.getElementById("cfgVoice");
+      const cfg = getCfg();
+      sel.innerHTML = `<option value="">Auto Natural Hindi / India Voice</option>`;
+      voices.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.voiceURI === cfg.voiceURI) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function pickBestVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      const cfg = getCfg();
+      if (cfg.voiceURI) {
+        const match = voices.find(v => v.voiceURI === cfg.voiceURI);
+        if (match) return match;
+      }
+      return (
+        voices.find(v => /hi-IN/i.test(v.lang) && /Google|Natural|Swara|Madhur|Heera/i.test(v.name)) ||
+        voices.find(v => /hi-IN/i.test(v.lang)) ||
+        voices.find(v => /en-IN/i.test(v.lang)) ||
+        voices[0] ||
+        null
+      );
+    }
+
+    function openSettings() {
+      const cfg = getCfg();
+      populateVoices();
+      document.getElementById("cfgGroqKey").value = cfg.groqKey;
+      document.getElementById("cfgModel").value = cfg.model;
+      document.getElementById("cfgGithubToken").value = cfg.githubToken;
+      document.getElementById("settingsModal").style.display = "flex";
+    }
+
+    function closeSettings() {
+      document.getElementById("settingsModal").style.display = "none";
+    }
+
+    function saveSettings() {
+      const cfg = {
+        groqKey: document.getElementById("cfgGroqKey").value.trim(),
+        model: document.getElementById("cfgModel").value,
+        githubToken: document.getElementById("cfgGithubToken").value.trim(),
+        voiceURI: document.getElementById("cfgVoice").value
+      };
+      localStorage.setItem("meet_4tile_cfg", JSON.stringify(cfg));
+      document.getElementById("hdrSub").textContent = cfg.groqKey ? "Groq Live AI • 4 Boxes" : "Voice Demo • 4 Boxes";
+      closeSettings();
+      showToast("Settings saved!");
+    }
+
+    // JOIN: Ask Mic Allow permission immediately & start always-on hands-free listening
+    async function joinRoom() {
+      try {
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      } catch (e) {
+        showToast("Mic permission 'Allow' karein tabhi voice chalegi");
+        return;
+      }
+
+      inCall = true;
+      isMuted = false;
+      document.getElementById("lobbyScreen").style.display = "none";
+      document.getElementById("callScreen").style.display = "flex";
+
+      initSpeechRecognition();
+      speakResponse("search", "Haan Atif, hum teeno — AI Search, AI Topic aur AI Scripter — live hain. Seedha bolo, koi button nahi dabana hai!");
+    }
+
+    function leaveRoom() {
+      inCall = false;
+      isSpeaking = false;
+      isThinking = false;
+      clearTimeout(restartTimer);
+      if (recognition) {
+        try { recognition.abort(); } catch {}
+      }
+      if (audioStream) {
+        audioStream.getTracks().forEach(t => t.stop());
+        audioStream = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      clearHighlights();
+      document.getElementById("callScreen").style.display = "none";
+      document.getElementById("lobbyScreen").style.display = "flex";
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      if (audioStream) {
+        audioStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+      }
+      const btn = document.getElementById("muteBtn");
+      btn.classList.toggle("muted", isMuted);
+      btn.textContent = isMuted ? "🔇" : "🎤";
+
+      if (isMuted) {
+        clearTimeout(restartTimer);
+        try { recognition && recognition.stop(); } catch {}
+        document.getElementById("boxYou").classList.remove("listening");
+        document.getElementById("micStateText").textContent = "Mic Muted";
+        document.getElementById("statusYou").textContent = "Muted";
+      } else if (!isSpeaking && !isThinking) {
+        safeStartListening();
+      }
+    }
+
+    function clearHighlights() {
+      ["boxYou", "boxSearch", "boxTopic", "boxScripter"].forEach(id => {
+        document.getElementById(id).classList.remove("listening", "speaking");
+      });
+    }
+
+    function initSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        document.getElementById("micStateText").textContent = "Speech API not supported in this browser";
+        showToast("Chrome browser use karein hands-free voice ke liye");
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = "hi-IN";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        if (!inCall || isMuted || isSpeaking || isThinking) return;
+        document.getElementById("boxYou").classList.add("listening");
+        document.getElementById("statusYou").textContent = "Sun raha hai...";
+        document.getElementById("micStateText").textContent = "Listening (Hands-Free)...";
+      };
+
+      recognition.onresult = (event) => {
+        if (!inCall || isMuted || isSpeaking || isThinking) return;
+
+        let interimTranscript = "";
+        let finalTranscript = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const text = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += text;
+          } else {
+            interimTranscript += text;
+          }
+        }
+
+        if (interimTranscript.trim()) {
+          document.getElementById("captionBox").textContent = `🎙️ You: ${interimTranscript.trim()}...`;
+          document.getElementById("statusYou").textContent = interimTranscript.trim().slice(0, 36);
+        }
+
+        if (finalTranscript.trim()) {
+          const spoken = finalTranscript.trim();
+          document.getElementById("captionBox").textContent = `🗣️ You: "${spoken}"`;
+          document.getElementById("statusYou").textContent = "Bola gaya";
+          processVoiceCommand(spoken);
+        }
+      };
+
+      recognition.onerror = (e) => {
+        // Ignore 'no-speech' or 'aborted' and keep loop alive
+        if (inCall && !isMuted && !isSpeaking && !isThinking && e.error !== "not-allowed") {
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(safeStartListening, 300);
+        }
+      };
+
+      recognition.onend = () => {
+        document.getElementById("boxYou").classList.remove("listening");
+        if (inCall && !isMuted && !isSpeaking && !isThinking) {
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(safeStartListening, 200);
+        }
+      };
+    }
+
+    function safeStartListening() {
+      if (!inCall || isMuted || isSpeaking || isThinking || !recognition) return;
+      try {
+        recognition.start();
+      } catch (e) {
+        // Already active
+      }
+    }
+
+    // Decide which of the 3 AI agents should answer based on what user spoke
+    function routeAgent(text) {
+      const lower = text.toLowerCase();
+      if (/script|scripter|स्क्रिप्ट|रील|reel|video|dialogue|hook/i.test(lower)) {
+        return {
+          key: "scripter",
+          name: "AI Scripter",
+          role: "You are AI Scripter. Write a punchy, high-retention short video/reel script or hook in Hinglish in 2-3 short spoken sentences."
+        };
+      }
+      if (/topic|टॉपिक|idea|आइडिया|suggest|content|kya banau/i.test(lower)) {
+        return {
+          key: "topic",
+          name: "AI Topic",
+          role: "You are AI Topic. Suggest 2 trending, practical content or business topics in Hinglish in 2 short spoken sentences."
+        };
+      }
+      return {
+        key: "search",
+        name: "AI Search",
+        role: "You are AI Search. Give a fast, accurate, clear answer in Hinglish in 2 short spoken sentences like Gemini."
+      };
+    }
+
+    async function processVoiceCommand(spokenText) {
+      isThinking = true;
+      clearTimeout(restartTimer);
+      try { recognition && recognition.stop(); } catch {}
+      document.getElementById("boxYou").classList.remove("listening");
+
+      const agent = routeAgent(spokenText);
+      const statusMap = {
+        search: "statusSearch",
+        topic: "statusTopic",
+        scripter: "statusScripter"
+      };
+      document.getElementById(statusMap[agent.key]).textContent = "Soch raha hai...";
+      document.getElementById("micStateText").textContent = `${agent.name} thinking...`;
+
+      const cfg = getCfg();
+
+      if (!cfg.groqKey) {
+        setTimeout(() => {
+          isThinking = false;
+          let reply = "";
+          if (agent.key === "scripter") {
+            reply = `Yeh rahi tumhari script: "Ruko! Agar tum local shop chalate ho aur abhi tak website nahi hai, toh aaj hi apni digital dukan banao!"`;
+          } else if (agent.key === "topic") {
+            reply = `Do mast topics hain: pehla — local shops ke liye free sample website challenge, aur doosra — AI agents ke saath live video call.`;
+          } else {
+            reply = `Main AI Search hoon. Tumne kaha: "${spokenText}". Asli live web aur AI answers ke liye upar Settings mein apni Groq key daal do.`;
+          }
+          speakResponse(agent.key, reply);
+        }, 300);
+        return;
+      }
+
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${cfg.groqKey}`
+          },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages: [
+              { role: "system", content: agent.role },
+              { role: "user", content: spokenText }
+            ],
+            max_tokens: 130,
+            temperature: 0.7
+          })
+        });
+        const data = await res.json();
+        isThinking = false;
+        if (data.choices && data.choices[0]) {
+          speakResponse(agent.key, data.choices[0].message.content.trim());
+        } else {
+          speakResponse(agent.key, "Groq API key mein dikkat hai, Settings mein ek baar check kar lo.");
+        }
+      } catch {
+        isThinking = false;
+        speakResponse(agent.key, "Network slow hai, ek baar phir bolo.");
+      }
+    }
+
+    function speakResponse(agentKey, text) {
+      if (!inCall) return;
+      isSpeaking = true;
+      clearTimeout(restartTimer);
+      try { recognition && recognition.stop(); } catch {}
+
+      clearHighlights();
+      const boxMap = {
+        search: { box: "boxSearch", status: "statusSearch", label: "AI Search" },
+        topic: { box: "boxTopic", status: "statusTopic", label: "AI Topic" },
+        scripter: { box: "boxScripter", status: "statusScripter", label: "AI Scripter" }
+      };
+
+      const target = boxMap[agentKey] || boxMap.search;
+      document.getElementById(target.box).classList.add("speaking");
+      document.getElementById(target.status).textContent = "Bol raha hai...";
+      document.getElementById("micStateText").textContent = `${target.label} speaking...`;
+      document.getElementById("captionBox").textContent = `🤖 ${target.label}: ${text}`;
+
+      const doneSpeaking = () => {
+        isSpeaking = false;
+        document.getElementById(target.box).classList.remove("speaking");
+        document.getElementById(target.status).textContent = "Ready";
+        if (inCall && !isMuted) {
+          document.getElementById("micStateText").textContent = "Listening (Hands-Free)...";
+          restartTimer = setTimeout(safeStartListening, 250);
+        }
+      };
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const v = pickBestVoice();
+        if (v) utter.voice = v;
+        utter.lang = v ? v.lang : "hi-IN";
+        utter.rate = 1.03;
+        utter.pitch = 1.0;
+        utter.onend = doneSpeaking;
+        utter.onerror = doneSpeaking;
+        window.speechSynthesis.speak(utter);
+      } else {
+        setTimeout(doneSpeaking, 2200);
+      }
+    }
+  </script>
+</body>
+</html>
